@@ -24,7 +24,7 @@ AI Browser Agent is a powerful Chrome extension that transforms your browser int
 ### 1. Installation
 1. Clone this repository:
    ```bash
-   git clone https://github.com/your-username/AI-Browser-Agent.git
+   git clone https://github.com/Randidu/AI-Browser-Agent.git
    ```
 2. Open Chrome and navigate to `chrome://extensions/`.
 3. Enable **"Developer mode"** in the top right corner.
@@ -71,4 +71,3 @@ Contributions are welcome! Feel free to open an issue or submit a pull request i
 
 ---
 
-*Made with ❤️ for a more intelligent web.*
