@@ -1,0 +1,2 @@
+# AI-Browser-Agent
+AI-Browser-Agent is an intelligent automation tool that uses AI to control and interact with web browsers. It can navigate pages, extract data, perform actions, and automate repetitive tasks. Designed for developers, it enables smart browsing workflows with minimal manual input.
