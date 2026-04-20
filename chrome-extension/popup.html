@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 220px;
+      background: #0f0f1a;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 16px;
+      text-align: center;
+    }
+    h3 { color: #a5b4fc; margin-bottom: 8px; font-size: 15px; }
+    p { color: #64748b; font-size: 12px; margin-bottom: 14px; line-height: 1.5; }
+    button {
+      background: #4f46e5;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    button:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+  <h3>🤖 AI Browser Agent</h3>
+  <p>Open the side panel to chat with the AI agent and control your browser.</p>
+  <button id="openPanel">Open Side Panel</button>
+  <script>
+    document.getElementById("openPanel").addEventListener("click", () => {
+      chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT });
+      window.close();
+    });
+  </script>
+</body>
+</html>

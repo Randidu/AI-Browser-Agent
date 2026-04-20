@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Browser Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #3730a3;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #a5b4fc;
+    }
+    .header-title .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #6b7280;
+      transition: background 0.3s;
+    }
+    .header-title .dot.running { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid #4338ca;
+      border-radius: 8px;
+      color: #a5b4fc;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover { background: #312e81; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
+
+    .msg {
+      max-width: 90%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+    .msg.user {
+      background: #3730a3;
+      color: #e0e7ff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.agent {
+      background: #1e293b;
+      color: #94a3b8;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.status {
+      background: #0f172a;
+      color: #64748b;
+      align-self: flex-start;
+      font-size: 12px;
+      border-left: 2px solid #334155;
+      padding: 6px 10px;
+    }
+    .msg.hitl {
+      background: #1c1917;
+      color: #fbbf24;
+      align-self: stretch;
+      border-left: 3px solid #f59e0b;
+      border-radius: 8px;
+    }
+    .msg.done {
+      background: #052e16;
+      color: #4ade80;
+      align-self: stretch;
+      border-left: 3px solid #22c55e;
+      border-radius: 8px;
+    }
+    .msg.error {
+      background: #1a0a0a;
+      color: #f87171;
+      align-self: stretch;
+      border-left: 3px solid #ef4444;
+      border-radius: 8px;
+    }
+
+    .msg img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .done-btn {
+      margin-top: 8px;
+      background: #d97706;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .done-btn:hover { background: #b45309; }
+
+    .input-area {
+      padding: 12px;
+      background: #0f0f1a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea#taskInput {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      color: #e2e8f0;
+      padding: 10px 14px;
+      font-size: 13px;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      outline: none;
+      line-height: 1.5;
+      transition: border 0.2s;
+    }
+    textarea#taskInput:focus { border-color: #6366f1; }
+    textarea#taskInput::placeholder { color: #475569; }
+
+    .btn-send {
+      background: #4f46e5;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      transition: background 0.2s, transform 0.1s;
+      min-width: 48px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-send:hover { background: #4338ca; }
+    .btn-send:active { transform: scale(0.95); }
+    .btn-send:disabled { background: #374151; cursor: not-allowed; }
+
+    .settings-panel {
+      display: none;
+      padding: 16px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .settings-panel.open { display: flex; }
+    .settings-panel label { font-size: 12px; color: #64748b; }
+    .settings-panel input {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    .settings-panel input:focus { border-color: #6366f1; }
+    .btn-save {
+      background: #4f46e5;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-save:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-title">
+      <div class="dot" id="statusDot"></div>
+       AI Browser Agent
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn-icon" id="btnStop" title="Stop task">⏹ Stop</button>
+      <button class="btn-icon" id="btnSettings" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <label>API Key (OpenAI or OpenRouter)</label>
+    <input type="password" id="apiKeyInput" placeholder="sk-..." />
+    <label style="margin-top:6px">Model</label>
+    <select id="modelSelect" style="background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:8px 12px;font-size:13px;outline:none;width:100%">
+      <option value="auto">🤖 Auto (recommended)</option>
+      <option value="gpt-4o-mini">GPT-4o-mini (OpenAI)</option>
+      <option value="openai/gpt-4o-mini">GPT-4o-mini via OpenRouter ⭐</option>
+      <option value="anthropic/claude-3-haiku">Claude 3 Haiku via OpenRouter</option>
+    </select>
+    <button class="btn-save" id="btnTestKey" style="background:#0f766e;margin-bottom:4px">🔍 Test Key</button>
+    <button class="btn-save" id="btnSaveKey">💾 Save Key</button>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="msg agent">👋 Hi! Type a task below and I'll control your browser.<br><br>
+    <b>Examples:</b><br>
+    • Open gmail and read latest email<br>
+    • Search YouTube for sinhala songs<br>
+    • Go to WhatsApp Web and message Dasun</div>
+  </div>
+
+  <div class="input-area">
+    <textarea id="taskInput" placeholder="Type your task..." rows="1"></textarea>
+    <button class="btn-send" id="btnSend">▶</button>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
